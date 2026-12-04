@@ -2,45 +2,49 @@
   modelos.js
   Apenas a matemática do trabalho. Não mexe na tela.
 
-  Variáveis:
-    C0    capacidade nominal de fábrica (mAh)
-    NEOL  ciclos informados pelo fabricante até 80% de C0
-    n     ciclos equivalentes realizados
-    f     uso diário (ciclos por dia)
+  C0    capacidade nominal (mAh)
+  NEOL  ciclos até 80% de C0
+  f     uso diário (ciclos por dia) = % gasta por dia / 100
+  dias  tempo de uso
+  n     ciclos equivalentes realizados = f · dias
 */
 
-// Fim de vida comercial: capacidade cai a 80% da original
 const FATOR_EOL = 0.8;
 
-/* ---------- Constantes dos modelos ---------- */
-
-// Exponencial: k = -ln(0,8) / NEOL  (≈ 0,2231 / NEOL)
 function calcularK(NEOL) {
   return -Math.log(FATOR_EOL) / NEOL;
 }
 
-// Afim: a = (0,2 · C0) / NEOL  (mAh perdidos por ciclo)
 function calcularA(C0, NEOL) {
   return ((1 - FATOR_EOL) * C0) / NEOL;
 }
 
-/* ---------- Funções de capacidade ---------- */
-
-// Modelo principal (exponencial): C(n) = C0 · e^(-k·n) = C0 · 0,8^(n/NEOL)
 function capacidadeExponencial(C0, NEOL, n) {
   return C0 * Math.exp(-calcularK(NEOL) * n);
 }
 
-// Modelo comparativo (afim): C(n) = C0 - a·n
 function capacidadeAfim(C0, NEOL, n) {
   return C0 - calcularA(C0, NEOL) * n;
 }
 
-/* ---------- Tempo até a troca ---------- */
+function diasDesde(dataISO, hoje = new Date()) {
+  const inicio = new Date(dataISO + "T00:00:00");
+  return Math.floor((hoje - inicio) / 86400000);
+}
 
-// t = NEOL / f  (em dias); meses calculados com 30 dias
-function tempoAteTroca(NEOL, f) {
-  const dias = NEOL / f;
-  const meses = dias / 30;
-  return { dias: dias, meses: meses };
+function ciclosRealizados(f, dias) {
+  return f * dias;
+}
+
+function tempoRestante(NEOL, n, f) {
+  const ciclos = Math.max(0, NEOL - n);
+  const dias = ciclos / f;
+  return { ciclos: ciclos, dias: dias, meses: dias / 30 };
+}
+
+function classificarSaude(saude) {
+  if (saude >= 90) return { classe: "alert-success", texto: "Bateria em ótimo estado. Não precisa trocar." };
+  if (saude >= 85) return { classe: "alert-success", texto: "Bateria em bom estado. Desgaste normal." };
+  if (saude > 80) return { classe: "alert-warning", texto: "Atenção: a troca está se aproximando. Vale se planejar." };
+  return { classe: "alert-danger", texto: "Troque a bateria agora. Abaixo de 80% o desgaste acelera." };
 }
