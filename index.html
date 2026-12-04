@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vida Útil de Baterias de Íons de Lítio</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="cabecalho">
+    <h1>Vida Útil de Baterias de Íons de Lítio</h1>
+    <p>Estimativa do momento ideal de troca (100% → 80% da capacidade) por modelagem matemática.</p>
+  </header>
+
+  <main class="container">
+
+    <!-- Calculadora -->
+    <section class="cartao" id="calculadora">
+      <h2>Calculadora</h2>
+      <form id="form-calculadora" novalidate>
+        <div class="campos">
+          <label for="c0">
+            Capacidade nominal C<sub>0</sub> (mAh)
+            <input type="number" id="c0" value="3000" min="1" step="any">
+          </label>
+          <label for="neol">
+            Ciclos até 80% (N<sub>EOL</sub>)
+            <input type="number" id="neol" value="500" min="1" step="any">
+          </label>
+          <label for="freq">
+            Uso diário f (ciclos/dia)
+            <input type="number" id="freq" value="0.8" min="0.01" step="any">
+          </label>
+        </div>
+        <button type="submit" id="btn-calcular">Calcular</button>
+        <p class="erro" id="mensagem-erro" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <!-- Resultados -->
+    <section class="cartao" id="resultados">
+      <h2>Resultados</h2>
+      <div class="resultados">
+        <div class="resultado destaque">
+          <span class="rotulo">Tempo até a troca</span>
+          <span class="valor" id="res-dias">—</span>
+          <span class="detalhe" id="res-meses">—</span>
+        </div>
+        <div class="resultado">
+          <span class="rotulo">Capacidade no fim da vida (80%)</span>
+          <span class="valor" id="res-capacidade">—</span>
+        </div>
+        <div class="resultado">
+          <span class="rotulo">Constante k (exponencial)</span>
+          <span class="valor" id="res-k">—</span>
+        </div>
+        <div class="resultado">
+          <span class="rotulo">Taxa a (afim)</span>
+          <span class="valor" id="res-a">—</span>
+          <span class="detalhe">mAh por ciclo</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gráfico -->
+    <section class="cartao" id="grafico-secao">
+      <h2>Capacidade × ciclos</h2>
+      <div class="grafico-wrapper">
+        <canvas id="grafico"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="rodape">
+    <p>Modelagem matemática aplicada: funções exponencial e afim.</p>
+  </footer>
+
+  <!-- Ordem importa: cada arquivo depende do anterior -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="js/modelos.js"></script>
+  <script src="js/grafico.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
