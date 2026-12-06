@@ -1,116 +1,54 @@
-/*
-  main.js
-  Lê os campos, chama modelos.js, atualiza resultados e gráfico.
-*/
 
-const formulario = document.getElementById("form-calculadora");
-const campoErro = document.getElementById("mensagem-erro");
-const campoData = document.getElementById("data-inicio");
-const campoUso = document.getElementById("uso");
-const campoPerfil = document.getElementById("perfil");
-const campoNeolOutro = document.getElementById("neol-outro");
+document.getElementById('form-bateria').addEventListener('submit', function (evento) {
+    evento.preventDefault();
 
-function formatar(valor, casas) {
-  return valor.toLocaleString("pt-BR", {
-    minimumFractionDigits: casas,
-    maximumFractionDigits: casas
-  });
-}
+    // inputs
+    const c0 = parseFloat(document.getElementById('capacidade').value);
+    const saudeAtual = parseFloat(document.getElementById('saude-atual').value);
+    const usoDiarioPct = parseFloat(document.getElementById('uso-diario').value);
+    const nEol = parseInt(document.getElementById('ciclos-fabrica').value, 10);
 
-function mesesParaTexto(meses) {
-  const total = Math.round(meses);
-  const anos = Math.floor(total / 12);
-  const resto = total % 12;
-  const partes = [];
-  if (anos > 0) partes.push(anos + (anos === 1 ? " ano" : " anos"));
-  if (resto > 0 || anos === 0) partes.push(resto + (resto === 1 ? " mês" : " meses"));
-  return partes.join(" e ");
-}
+    // freq/dia em ciclos-80% no dia=0.8 ciclo/dia
+    const frequenciaDiaria = usoDiarioPct / 100;
 
-function dataISO(data) {
-  const m = String(data.getMonth() + 1).padStart(2, "0");
-  const d = String(data.getDate()).padStart(2, "0");
-  return data.getFullYear() + "-" + m + "-" + d;
-}
+    // modelagem
+    const ciclosRealizados = ModelosBateria.estimarCiclosAtuais(saudeAtual, nEol);
+    const mahAtual = Math.round(c0 * (saudeAtual / 100));
+    const ciclosRestantes = Math.max(0, nEol - ciclosRealizados);
+    
+    // Tempot = ciclosRestantes/f
+    const diasRestantes = Math.round(ciclosRestantes / frequenciaDiaria);
 
-function mostrarErro(texto) {
-  campoErro.textContent = texto;
-  campoErro.hidden = false;
-}
+    //atualiza os textos
+    document.getElementById('res-mah-atual').textContent = `${mahAtual} mAh`;
+    document.getElementById('res-ciclos-feitos').textContent = `~${ciclosRealizados} ciclos`;
+    document.getElementById('res-ciclos-restantes').textContent = `${ciclosRestantes} ciclos`;
+    document.getElementById('res-tempo-restante').textContent = formatarTempo(diasRestantes);
 
-function definir(id, texto) {
-  document.getElementById(id).textContent = texto;
-}
+    //mensagem
+    const elStatus = document.getElementById('mensagem-status');
+    if (saudeAtual <= 80) {
+        elStatus.className = 'status alerta';
+        elStatus.textContent = 'Atenção: Sua bateria já atingiu o limite comercial (80%). Recomenda-se a troca preventiva da bateria para prolongar a vida do aparelho.';
+    } else {
+        elStatus.className = 'status ok';
+        elStatus.textContent = `Bateria em regime estável. Você ainda tem cerca de ${formatarTempo(diasRestantes)} antes de atingir o ponto ideal de substituição.`;
+    }
 
-function calcular() {
-  const C0 = parseFloat(document.getElementById("c0").value);
-  const f = parseFloat(campoUso.value) / 100;
-  const NEOL = campoPerfil.value === "outro"
-    ? parseFloat(campoNeolOutro.value)
-    : parseFloat(campoPerfil.value);
-  const informada = parseFloat(document.getElementById("saude-informada").value);
-
-  if (!(C0 > 0)) return mostrarErro("Informe a capacidade da bateria em mAh.");
-  if (!(NEOL > 0)) return mostrarErro("Informe os ciclos até 80% da bateria.");
-  if (!campoData.value) return mostrarErro("Informe a data de compra ou da última troca da bateria.");
-
-  const dias = diasDesde(campoData.value);
-  if (dias < 0) return mostrarErro("A data não pode estar no futuro.");
-  campoErro.hidden = true;
-
-  const n = ciclosRealizados(f, dias);
-  const capAtual = capacidadeExponencial(C0, NEOL, n);
-  const saude = (capAtual / C0) * 100;
-  const restante = tempoRestante(NEOL, n, f);
-  const situacao = classificarSaude(saude);
-
-  const status = document.getElementById("status");
-  status.className = "alert fs-5 fw-semibold mb-3 " + situacao.classe;
-  status.textContent = situacao.texto;
-
-  definir("res-saude", formatar(saude, 1) + "%");
-  definir("res-capacidade-atual", "≈ " + formatar(capAtual, 0) + " mAh de " + formatar(C0, 0) + " mAh");
-  definir("res-tempo", mesesParaTexto(dias / 30));
-  definir("res-ciclos", formatar(n, 0));
-  definir("res-ciclos-restantes", formatar(restante.ciclos, 0));
-  definir("res-k", formatar(calcularK(NEOL), 6));
-  definir("res-a", formatar(calcularA(C0, NEOL), 4));
-
-  if (restante.ciclos === 0) {
-    definir("res-restante", "Agora");
-    definir("res-data-troca", "Limite de " + formatar(NEOL, 0) + " ciclos atingido");
-  } else {
-    definir("res-restante", mesesParaTexto(restante.meses));
-    const dataTroca = new Date();
-    dataTroca.setDate(dataTroca.getDate() + Math.round(restante.dias));
-    definir("res-data-troca", "por volta de " + dataTroca.toLocaleDateString("pt-BR", { month: "long", year: "numeric" }));
-  }
-
-  definir("res-comparacao", informada > 0
-    ? "O aparelho informa " + formatar(informada, 1) + "% (diferença de " + formatar(Math.abs(informada - saude), 1) + " p.p. em relação ao modelo)."
-    : "");
-
-  atualizarGrafico(C0, NEOL, n);
-}
-
-campoUso.addEventListener("input", function () {
-  definir("uso-valor", campoUso.value + "%");
+    //resultado e grafico
+    document.getElementById('resultado').classList.remove('oculto');
+    const dadosGrafico = ModelosBateria.gerarDadosCurva(c0, nEol);
+    renderizarGrafico(dadosGrafico, ciclosRealizados);
 });
 
-campoPerfil.addEventListener("change", function () {
-  campoNeolOutro.classList.toggle("d-none", campoPerfil.value !== "outro");
-});
+//converte dias/h/meses
+function formatarTempo(totalDias) {
+    if (totalDias <= 0) return 'Troca recomendada agora';
+    if (totalDias < 30) return `${totalDias} dias`;
 
-formulario.addEventListener("submit", function (evento) {
-  evento.preventDefault();
-  calcular();
-});
+    const meses = (totalDias / 30).toFixed(1);
+    if (totalDias < 365) return `${totalDias} dias (${meses} meses)`;
 
-// Valor inicial: 1 ano de uso; data máxima: hoje
-const hoje = new Date();
-const umAnoAtras = new Date();
-umAnoAtras.setFullYear(hoje.getFullYear() - 1);
-campoData.max = dataISO(hoje);
-campoData.value = dataISO(umAnoAtras);
-
-calcular();
+    const anos = (totalDias / 365).toFixed(1);
+    return `${totalDias} dias (${anos} anos)`;
+}
