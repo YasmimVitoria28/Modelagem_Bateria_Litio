@@ -3,26 +3,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora de Vida Útil - Bateria de Íons de Lítio</title>
+    <title>Modelagem Matemática — Vida Útil de Baterias de Lítio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-    <main class="container">
-        <h1>Calculadora de Saúde da Bateria</h1>
-        <p class="subtitulo">Estimativa de desgaste e momento ideal de troca (padrão 80%)</p>
+    <!-- Elementos geométricos decorativos inspirados na identidade visual -->
+    <div class="bg-bloco-preto"></div>
+    <div class="bg-bloco-cinza"></div>
 
+    <main class="container">
+        <!-- Seção de Introdução -->
+        <header class="intro-editorial">
+            <span class="tag-projeto">MODELAGEM MATEMÁTICA </span>
+            <h1>VIDA ÚTIL DA BATERIA</h1>
+            <p class="lead">
+                A substituição precoce de smartphones agrava a geração de lixo eletrônico. 
+                Na indústria, o fim da vida útil comercial de uma bateria de íons de lítio ocorre quando sua capacidade cai para <strong>80% da original</strong>.
+            </p>
+            <p class="descricao-curta">
+                Utilize a calculadora abaixo para estimar o desgaste atual do seu aparelho e descobrir o momento exato da troca preventiva da bateria — evitando o descarte prematuro de todo o dispositivo.
+            </p>
+        </header>
+
+        <!-- Calculadora -->
         <form id="form-bateria" class="card">
-            <div class="campo">
-                <label for="capacidade">Capacidade Original (mAh)</label>
-                <input type="number" id="capacidade" value="3000" min="500" max="20000" required>
-                <small>Informado na ficha técnica ou na própria bateria</small>
+            <div class="card-header">
+                <h2>PARÂMETROS DO APARELHO</h2>
             </div>
 
             <div class="campo">
-                <label for="saude-atual">Saúde Máxima Atual (%)</label>
-                <input type="number" id="saude-atual" value="92" min="50" max="100" step="0.1" required>
-                <small>Disponível nas configurações do aparelho (ex: Saúde da Bateria)</small>
+                <label for="capacidade">Capacidade Original (mAh)</label>
+                <input type="number" id="capacidade" value="3000" min="500" max="20000" required>
+                <small>Informado na ficha técnica ou na etiqueta da própria bateria</small>
+            </div>
+
+            <div class="campo">
+                <label for="meses-uso">Tempo de Uso do Aparelho (meses)</label>
+                <input type="number" id="meses-uso" value="6" min="0" max="60" step="1" required>
+                <small>Há quantos meses você utiliza este aparelho (0 se for novo)</small>
             </div>
 
             <div class="campo">
@@ -41,15 +63,18 @@
                 <small>Ciclos estimados para atingir 80% da capacidade</small>
             </div>
 
-            <button type="submit">Calcular Vida Útil</button>
+            <button type="submit">CALCULAR DEGRADAÇÃO</button>
         </form>
 
+        <!-- Resultados -->
         <section id="resultado" class="card oculto">
-            <h2>Diagnóstico da Bateria</h2>
+            <div class="card-header">
+                <h2>DIAGNÓSTICO &amp; PROJEÇÃO</h2>
+            </div>
             
             <div class="grid-resultados">
                 <div class="dado">
-                    <span class="label">Capacidade Real Atual</span>
+                    <span class="label">Capacidade Estimada Hoje</span>
                     <strong id="res-mah-atual">-- mAh</strong>
                 </div>
                 <div class="dado">

@@ -1,11 +1,12 @@
-//grafico
+/**
+ * Módulo de Visualização Gráfica (Chart.js)
+ */
 
 let instanciaGrafico = null;
 
-function renderizarGrafico(dadosCurva, cicloAtual) {
+function renderizarGrafico(dadosCurva) {
     const ctx = document.getElementById('graficoBateria').getContext('2d');
 
-    // Refaz a cada novo valor, grafico
     if (instanciaGrafico) {
         instanciaGrafico.destroy();
     }
@@ -69,4 +70,4 @@ function renderizarGrafico(dadosCurva, cicloAtual) {
             }
         }
     });
-}
+}   
